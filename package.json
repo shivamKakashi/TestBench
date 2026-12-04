@@ -12,7 +12,9 @@
     "set-pin": "node scripts/set-pin.js",
     "build-sandbox": "node scripts/build-sandbox.js",
     "check-sandbox": "node scripts/check-sandbox.js",
-    "test": "node --test --test-concurrency=1 test/*.test.js"
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "mcp": "node server/mcp/stdio.js",
+    "mcp-key": "node scripts/mcp-key.js"
   },
   "engines": {
     "node": ">=20.19"

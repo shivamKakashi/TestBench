@@ -22,7 +22,7 @@ export function ShareCard({ session, lan }: { session: AdminSession; lan: LanAdd
           <div className="font-mono text-2xl font-bold tracking-wider break-all text-brand-700 sm:text-3xl dark:text-brand-100">{session.codeFormatted}</div>
         </div>
         <div className="min-w-0">
-          <div className="text-xs text-slate-500">Candidates open this address on the same Wi-Fi:</div>
+          <div className="text-xs text-slate-500">{shown.some((a) => a.public) ? 'Candidates open this address:' : 'Candidates open this address on the same Wi-Fi:'}</div>
           {shown.length ? shown.map((a) => (
             <div key={a.url} className="mt-1 flex flex-wrap items-baseline gap-2">
               <span className="font-mono text-base font-semibold break-all">{a.url}</span>

@@ -1,12 +1,12 @@
 # LanCode Assess
 
-A coding test platform for a local network. One computer (the **host**) runs the server. The admin and up to 10 candidates use a browser on the same Wi-Fi, and no internet is needed during the test.
+A coding test platform for a local network. One computer (the **host**) runs the server. The admin and up to 10 candidates use a browser on the same Wi-Fi, and no internet is needed during the test. You can also [host it online with GitHub Codespaces](#hosting-online-github-codespaces) so candidates join from anywhere.
 
 The web app is a React single-page app that works on phones, tablets and desktops. Candidates write code in **C, C++, Java, Python 3 or JavaScript**, either as a full program or as a HackerRank-style function. Their code only ever runs inside disposable Docker containers on the host, with no network, no host files and strict time and memory limits.
 
 ![Admin live monitor](docs/screenshots/10-live-monitor.png)
 
-**Contents:** [Setup](#1-one-time-setup-needs-internet) · [Start](#2-start-the-server) · [Create the question](#3-create-the-question) · [Run the test](#4-run-the-test) · [Results](#5-results) · [Troubleshooting](#troubleshooting) · [Reference](#reference)
+**Contents:** [Setup](#1-one-time-setup-needs-internet) · [Start](#2-start-the-server) · [Codespaces](#hosting-online-github-codespaces) · [Create the question](#3-create-the-question) · [Run the test](#4-run-the-test) · [Results](#5-results) · [Troubleshooting](#troubleshooting) · [Reference](#reference)
 
 ---
 
@@ -43,6 +43,39 @@ The dashboard shows the **session code** and the **address** to give candidates,
 
 ![System tab self-test](docs/screenshots/13-system-selftest.png)
 
+## Hosting online (GitHub Codespaces)
+
+A codespace is a Linux machine in the cloud that runs this repository. It has its own Docker engine, so the sandbox works exactly as it does on a PC. GitHub gives the app an HTTPS address that candidates can open from any network.
+
+**What you need:** a GitHub account and this project in a GitHub repository. The repository includes [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json), which sets everything up.
+
+1. **Push the project to GitHub** (once). A private repository works. `data/` (PIN, sessions, results) is in `.gitignore` and is never pushed.
+2. **Create the codespace:** on the repository page, click **Code → Codespaces → Create codespace on main**. Choose a machine with **4 cores / 16 GB** if you can (2 cores works for a few candidates).
+3. **Wait for the setup to finish** (about 5–10 minutes the first time). It runs `npm ci`, `npm run build` and `npm run build-sandbox` by itself. Check it in a terminal:
+   ```bash
+   npm run check-sandbox      # every line should say PASS
+   ```
+4. **Set the admin PIN in the terminal.** Behind the Codespaces proxy, the server can't tell who is "on this computer", so the admin page never offers to set the first PIN:
+   ```bash
+   npm run set-pin
+   ```
+5. **Start the server:**
+   ```bash
+   npm start
+   ```
+   The console prints the public addresses, for example `https://<codespace-name>-3000.app.github.dev/admin` (admin) and `https://<codespace-name>-3000.app.github.dev/` (candidates).
+6. **Make the port public:** open the **PORTS** tab, right-click port **3000 → Port Visibility → Public**. While it is *Private*, everyone except you is asked to sign in to GitHub.
+7. **Share the candidate address and the session code**, then run the test as described in [4. Run the test](#4-run-the-test).
+8. **Afterwards:** download the results, then stop the codespace (**Code → Codespaces → ⋯ → Stop codespace**) so it stops using your quota. Delete it when you no longer need its `data/`.
+
+**Before a test:**
+- A codespace stops after **30 minutes of inactivity** by default, and candidates using the website may not count as activity. **Before creating the codespace**, set *GitHub → Settings → Codespaces → Default idle timeout* to **240 minutes** (the maximum; it applies to codespaces created afterwards). During the test, keep the codespace tab open and glance at it now and then.
+- The free plan includes about **120 core-hours a month** (60 hours on a 2-core machine, 30 hours on a 4-core one). Stopped codespaces only use storage.
+- Run **System → Run self-test (all languages)** once, as on a PC.
+- The address is HTTPS and public. Anyone with the link sees the join page; they still need the session code, and the admin panel needs the PIN.
+
+To use another host or reverse proxy instead of Codespaces, set `PUBLIC_URL` (the address candidates open) and `TRUST_PROXY=1` (see [Reference](#reference)).
+
 ## 3. Create the question
 
 ### Option A: generate it with AI (recommended)
@@ -69,6 +102,16 @@ Fill in the same form yourself. Under **How candidates answer**, choose:
   - The **Starter code candidates will see** preview shows the generated function in each language.
 
 Mark tests **Hidden** to use them only for grading. Candidates see public tests as samples.
+
+### Option C: let an AI assistant do it (MCP)
+
+Connect Claude Code, Claude Desktop or Cursor to the platform's MCP server. The AI writes the question, **runs its own reference solution in your Docker sandbox** to prove the answers, and saves it to the question library. It never sees sessions or candidates.
+
+```powershell
+claude mcp add lancode -- node "<project folder>\server\mcp\stdio.js"
+```
+
+Setup for other clients, connecting over HTTP from another computer (`npm run mcp-key`), and the list of tools are in [docs/mcp.md](docs/mcp.md).
 
 ### Question library
 
@@ -132,6 +175,11 @@ If code execution isn't available, the admin panel shows a red banner explaining
 | Page says *The web app is not built yet* | `web/dist` is missing (fresh copy, or it was deleted) | Run `npm run build`, or just `npm start`, which builds it when missing |
 | Changed something in `web/src` but the page looks the same | `npm start` serves the last build | Run `npm run build` again, or use `npm run dev` while editing (see Reference) |
 | Can't set the PIN from another device | The first PIN can only be set on the host, so nobody else on the Wi-Fi can claim it | Open `http://localhost:3000/admin` on the host, or run `npm run set-pin` |
+| AI client shows no `lancode` tools, or MCP over HTTP answers 503 / 401 | Wrong path to `server/mcp/stdio.js`, or no / wrong MCP key | See [docs/mcp.md](docs/mcp.md#troubleshooting) |
+| Codespaces: candidates are asked to sign in to GitHub | Port 3000 is still *Private* | **PORTS** tab → right-click 3000 → **Port Visibility → Public** |
+| Codespaces: admin page says *Admin PIN not set* | The first PIN can't be set through the public address | Run `npm run set-pin` in the codespace terminal, then reload |
+| Codespaces: *Sandbox image … is not built yet* or Docker isn't running | The setup step failed or was interrupted | In the terminal: `bash scripts/wait-for-docker.sh && npm run build-sandbox`, then **Re-check** in the admin panel |
+| Codespaces: the page stops loading during a test | The codespace stopped after the idle timeout, or your quota ran out | Restart it from **Code → Codespaces**, run `npm start`, and check the port is still Public. Candidates' work is saved; they reload and continue. Raise the idle timeout before the next test |
 | Forgot the PIN | — | `npm run set-pin` on the host sets a new one (no restart needed) |
 | *Too many wrong PINs* at login | Login is rate-limited to stop PIN guessing | Wait a few minutes, then try again |
 | *Port 3000 is already in use* when starting | Another copy of the server, or another app, is already using port 3000 | Close the other terminal running it, or use another port: `$env:PORT=8080; npm start` |
@@ -158,14 +206,30 @@ If code execution isn't available, the admin panel shows a red banner explaining
   - `MAX_CANDIDATES` (default 10)
   - `MAX_CONCURRENT_RUNS` (default 2)
   - `SANDBOX_CLI` (`docker` or `podman`)
+  - `PUBLIC_URL` (the address candidates open when the server is behind a proxy or domain; detected automatically in Codespaces)
+  - `TRUST_PROXY` (`1` = read client IPs from `X-Forwarded-For` and set the first PIN only with `npm run set-pin`; on automatically in Codespaces)
+- **MCP (AI assistant):** `npm run mcp` (stdio server), `npm run mcp-key` (create the HTTP key; `-- --off` removes it). See [docs/mcp.md](docs/mcp.md).
+- **Commands at a glance:**
+
+  | Command | What it does |
+  |---|---|
+  | `npm install` | Install dependencies (once) |
+  | `npm run build` | Build the web app into `web/dist` |
+  | `npm run build-sandbox` / `npm run check-sandbox` | Build / test the Docker sandbox image |
+  | `npm start` | Start the server (builds the web app first if it's missing) |
+  | `npm run set-pin` | Set or reset the admin PIN |
+  | `npm run dev` | Live-reloading web app for development (with `npm start` running) |
+  | `npm test` / `npm run typecheck` | Run the test suites / type-check the web app |
+  | `npm run mcp` / `npm run mcp-key` | MCP server for AI assistants / create its HTTP key |
 - **Data:** the session state, PIN hash, question library and archived sessions are stored in `data/`, so a restart doesn't lose anything.
 - **Grading:** output must match exactly, ignoring trailing spaces and trailing blank lines. Default limits are 2000 ms per test and 256 MB; Java and Node get extra memory headroom.
-- **Limitations:** one problem per session; plain HTTP, so use it only on a network you trust.
-- **Tests:** `npm test` (server and socket flow) · `npm run typecheck` (web app)
+- **Limitations:** one problem per session; plain HTTP on a LAN, so use it only on a network you trust (Codespaces serves it over HTTPS).
+- **Tests:** `npm test` (server, socket flow and MCP) · `npm run typecheck` (web app)
 - **Editing the web app:** run `npm start` in one terminal and `npm run dev` in another, then open `http://localhost:5173` (`/admin` for the admin). Vite reloads on every save and forwards the API and sockets to the server. Run `npm run build` when done.
 - **Project layout:**
   ```text
   server/            Express + Socket.IO backend, Docker sandbox runner
+    mcp/             MCP server for AI question authoring (tools, stdio entry, HTTP endpoint, key)
   shared/            code used by both sides (function-mode signatures and drivers)
   web/               React + TypeScript + Tailwind front end (Vite)
     src/components/  reusable UI: ui/ (Button, Card, Pill, Tabs…), run/ (test results), editor/, layout/
@@ -173,6 +237,7 @@ If code execution isn't available, the admin panel shows a red banner explaining
     src/hooks/       small reusable hooks (clock, server info, unload guard…)
     src/lib/         API, socket, storage, formatting and shared types
   sandbox/           Dockerfile of the sandbox image
-  scripts/           set-pin, build-sandbox, check-sandbox, ensure-web-build
+  scripts/           set-pin, build-sandbox, check-sandbox, ensure-web-build, mcp-key, wait-for-docker
+  .devcontainer/     GitHub Codespaces setup (Node 22 + Docker-in-Docker)
   test/              node:test suites
   ```

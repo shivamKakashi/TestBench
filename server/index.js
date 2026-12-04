@@ -11,6 +11,9 @@ const { checkSandbox } = require('./sandbox');
 const judge = require('./judge');
 const { LANGUAGES, publicLanguageList } = require('./languages');
 const library = require('./library');
+const { mountMcpHttp } = require('./mcp/http');
+const mcpKey = require('./mcp/key');
+const hosting = require('./hosting');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -21,6 +24,7 @@ if (process.env.ADMIN_PIN && !auth.hasPin()) {
   auth.setPin(process.env.ADMIN_PIN);
   console.log('Admin PIN set from the ADMIN_PIN environment variable.');
 }
+judge.cleanStaleWorkDirs(); // leftovers from a crash (only this process cleans, see judge.js)
 const core = new Core();
 if (!core.session) core.createSession();
 // First start with the question library: keep the questions of earlier sessions.
@@ -37,6 +41,8 @@ app.use((req, res, next) => {
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; frame-ancestors 'none'");
   next();
 });
+// MCP for AI question authoring (POST /mcp). Mounted before the app-wide JSON parser so its own 2 MB limit applies.
+mountMcpHttp(app, { clientIp: hosting.clientIp });
 app.use(express.json({ limit: '1mb' }));
 
 // ---------------------------------------------------------------- web app (React, built by Vite into web/dist)
@@ -53,7 +59,12 @@ app.get(['/', '/admin'], (req, res) => {
 });
 
 // ---------------------------------------------------------------- helpers
+/** Addresses candidates can open: the public URL when hosted (Codespaces / PUBLIC_URL), else this PC's LAN IPs. */
 function lanAddresses() {
+  if (hosting.PUBLIC_URL) {
+    const u = new URL(hosting.PUBLIC_URL);
+    return [{ iface: hosting.inCodespaces ? 'GitHub Codespaces' : 'Public address', address: u.host, url: hosting.PUBLIC_URL, virtual: false, public: true }];
+  }
   const out = [];
   for (const [name, addrs] of Object.entries(os.networkInterfaces())) {
     for (const a of addrs || []) {
@@ -65,7 +76,7 @@ function lanAddresses() {
   }
   return out.sort((x, y) => Number(x.virtual) - Number(y.virtual));
 }
-const clientIp = (req) => req.socket.remoteAddress || 'unknown';
+const { clientIp } = hosting;
 const bearer = (req) => (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
 
 function requireAdmin(req, res, next) {
@@ -85,7 +96,8 @@ const joinLimiter = new auth.AttemptLimiter({ maxFailures: 10, windowMs: 60000, 
 app.get('/api/info', (req, res) => {
   res.json({
     hasPin: auth.hasPin(),
-    isLocal: auth.isLoopback(clientIp(req)),
+    isLocal: hosting.isLocalRequest(req),
+    hosting: hosting.HOST_KIND,
     port: PORT,
     lan: lanAddresses(),
     languages: publicLanguageList(),
@@ -94,8 +106,10 @@ app.get('/api/info', (req, res) => {
 
 app.post('/api/admin/setup-pin', (req, res) => {
   if (auth.hasPin()) return res.status(409).json({ error: 'An admin PIN is already set. Log in instead.' });
-  if (!auth.isLoopback(clientIp(req))) {
-    return res.status(403).json({ error: 'For safety, the first admin PIN can only be set from the host computer itself (open http://localhost:' + PORT + '/admin there) or with "npm run set-pin".' });
+  if (!hosting.isLocalRequest(req)) {
+    return res.status(403).json({ error: hosting.TRUST_PROXY
+      ? 'For safety, set the first admin PIN in the server terminal with "npm run set-pin".'
+      : 'For safety, the first admin PIN can only be set from the host computer itself (open http://localhost:' + PORT + '/admin there) or with "npm run set-pin".' });
   }
   const err = auth.validatePin(req.body?.pin);
   if (err) return res.status(400).json({ error: err });
@@ -329,17 +343,30 @@ server.listen(PORT, HOST, async () => {
   const lan = lanAddresses();
   const line = '─'.repeat(64);
   console.log(`\n${line}\n  LanCode Assess is running\n${line}`);
-  console.log(`  Admin (on this computer):  http://localhost:${PORT}/admin`);
-  if (lan.length) {
+  if (hosting.PUBLIC_URL) {
+    console.log(`  Admin:       ${hosting.PUBLIC_URL}admin`);
+    console.log(`  Candidates:  ${hosting.PUBLIC_URL}`);
+    if (hosting.inCodespaces) console.log('  (Codespaces: in the PORTS tab set port ' + PORT + ' to Public, or candidates will be asked to sign in to GitHub.)');
+  } else if (lan.length) {
+    console.log(`  Admin (on this computer):  http://localhost:${PORT}/admin`);
     console.log('  Candidates on the same Wi-Fi open:');
     for (const a of lan) console.log(`     ${a.url.padEnd(28)} (${a.iface}${a.virtual ? ', probably virtual — not Wi-Fi' : ''})`);
   } else {
+    console.log(`  Admin (on this computer):  http://localhost:${PORT}/admin`);
     console.log('  No LAN address found — connect this computer to the Wi-Fi network.');
   }
   console.log(`  Session code: ${auth.formatCode(core.session.code)}   (status: ${core.session.status})`);
-  if (!auth.hasPin()) console.log('  No admin PIN yet: open the admin page on THIS computer to set one.');
+  if (!auth.hasPin()) {
+    console.log(hosting.TRUST_PROXY
+      ? '  No admin PIN yet: run "npm run set-pin" in a terminal here, then open the admin page.'
+      : '  No admin PIN yet: open the admin page on THIS computer to set one.');
+  }
   const sb = await refreshSandbox(true);
   console.log(`  Sandbox: ${sb.ready ? 'READY' : 'NOT READY'} — ${sb.message}`);
   if (!sb.ready) console.log('           Candidates can join and edit, but Run/Submit will show an error until this is fixed.');
+  const mcpUrl = hosting.PUBLIC_URL || (lan.find((a) => !a.virtual) || lan[0])?.url || `http://localhost:${PORT}/`;
+  console.log(mcpKey.hasKey()
+    ? `  MCP (HTTP): ${mcpUrl}mcp   (key required)`
+    : '  MCP (HTTP): disabled — run "npm run mcp-key" to enable it. Local stdio: npm run mcp');
   console.log(`${line}\n`);
 });

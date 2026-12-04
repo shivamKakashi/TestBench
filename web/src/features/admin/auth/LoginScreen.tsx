@@ -74,10 +74,17 @@ export function LoginScreen({ info, onToken }: { info: ServerInfo; onToken: (t: 
             : (
               <div className="space-y-2">
                 <h1 className="text-xl font-semibold">Admin PIN not set</h1>
-                <p className="text-sm">
-                  For safety the first PIN can only be set on the host computer. Either open <code>http://localhost:{info.port}/admin</code> on
-                  that computer, or run <code>npm run set-pin</code> in its terminal, then reload this page.
-                </p>
+                {info.hosting && info.hosting !== 'lan' ? (
+                  <p className="text-sm">
+                    For safety the first PIN must be set from the server&apos;s terminal{info.hosting === 'codespaces' ? ' (the Codespace terminal)' : ''}:
+                    run <code>npm run set-pin</code> there, then reload this page.
+                  </p>
+                ) : (
+                  <p className="text-sm">
+                    For safety the first PIN can only be set on the host computer. Either open <code>http://localhost:{info.port}/admin</code> on
+                    that computer, or run <code>npm run set-pin</code> in its terminal, then reload this page.
+                  </p>
+                )}
               </div>
             )}
       </Card>

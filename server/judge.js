@@ -19,14 +19,21 @@ const CAPTURE_LIMIT = 1024 * 1024;    // bytes of stdout before "Output limit ex
 function resolveWorkRoot() {
   const base = process.env.WORK_DIR || path.join(os.tmpdir(), 'lancode-work');
   fs.mkdirSync(base, { recursive: true });
-  // Remove leftovers from a previous crash.
-  for (const entry of fs.readdirSync(base)) {
-    if (entry.startsWith('run-')) fs.rmSync(path.join(base, entry), { recursive: true, force: true });
-  }
   // Expand Windows 8.3 short names (C:\Users\ABCDEF~1) which some container engines reject.
   return fs.realpathSync.native(base);
 }
 const WORK_ROOT = resolveWorkRoot();
+
+/**
+ * Remove run folders left over from a previous crash. Only the web server calls this, at
+ * startup: another process (e.g. the stdio MCP server) also loads this module, and must not
+ * delete folders the web server is still grading in.
+ */
+function cleanStaleWorkDirs() {
+  for (const entry of fs.readdirSync(WORK_ROOT)) {
+    if (entry.startsWith('run-')) fs.rmSync(path.join(WORK_ROOT, entry), { recursive: true, force: true });
+  }
+}
 
 // ---- simple FIFO concurrency limiter -------------------------------------------------
 let active = 0;
@@ -150,4 +157,4 @@ async function executeRun({ language, code, tests, timeLimitMs, memoryLimitMb, o
   }
 }
 
-module.exports = { executeRun, normalizeOutput, outputsMatch, queueDepth, WORK_ROOT, classify };
+module.exports = { cleanStaleWorkDirs, executeRun, normalizeOutput, outputsMatch, queueDepth, WORK_ROOT, classify };

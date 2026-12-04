@@ -5,11 +5,12 @@ export type { Signature, ParamType, Param } from '@shared/signature.mjs';
 
 export interface Language { id: string; label: string; mode: string; template: string }
 
-export interface LanAddress { iface: string; address: string; url: string; virtual: boolean }
+export interface LanAddress { iface: string; address: string; url: string; virtual: boolean; public?: boolean }
 
 export interface ServerInfo {
   hasPin: boolean;
   isLocal: boolean;
+  hosting?: 'lan' | 'codespaces' | 'public';
   port: number;
   lan: LanAddress[];
   languages: Language[];
