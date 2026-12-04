@@ -1,0 +1,11 @@
+#!/bin/sh
+# Usage: lc-run <marker> <seconds> <command...>
+# Runs the command under a wall-clock timeout and appends one metadata line to
+# stderr: "<marker> <exit-code> <elapsed-ms>". The server strips that line.
+marker="$1"; limit="$2"; shift 2
+start=$(date +%s%N)
+timeout -s KILL "$limit" "$@"
+rc=$?
+end=$(date +%s%N)
+printf '\n%s %d %d\n' "$marker" "$rc" $(( (end - start) / 1000000 )) >&2
+exit 0
