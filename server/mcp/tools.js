@@ -92,6 +92,24 @@ function runSummary(r) {
     + (failed.length ? `\nFailed tests:\n${JSON.stringify(failed, null, 2)}` : '');
 }
 
+/** Read the generate_question arguments leniently: any case or spelling, missing or "anything" = the AI chooses. */
+function readPromptArgs({ topic, difficulty, style, tests } = {}) {
+  const any = (v) => !v || !v.trim() || /^(any|anything|whatever|random|any ?one|surprise( me)?|-|\*|you choose|auto)$/i.test(v.trim());
+  const d = String(difficulty || '').trim().toLowerCase();
+  const level = /^(e|easy|beginner|simple|basic)$/.test(d) ? 'easy'
+    : /^(m|med|medium|moderate|intermediate|normal)$/.test(d) ? 'medium'
+      : /^(h|hard|difficult|advanced|expert)$/.test(d) ? 'hard' : null;
+  const st = String(style || '').trim().toLowerCase();
+  const kind = /^(f|fn|func|functions?|functional|hackerrank|leetcode|method)\b/.test(st) ? 'FUNCTION (HackerRank-style function)'
+    : /^(p|prog|programs?|stdin|stdout|io|full|console)\b/.test(st) ? 'PROGRAM (reads stdin, writes stdout)' : null;
+  return {
+    topic: any(topic) ? 'your choice: pick a classic, interview-style topic' : topic.trim(),
+    difficulty: level || (any(difficulty) ? 'your choice' : `your choice, guided by "${difficulty.trim()}"`),
+    style: kind || (any(style) ? 'your choice (FUNCTION is usually best)' : `your choice, guided by "${style.trim()}"`),
+    tests: any(tests) ? '2 public samples and 8 hidden tests' : tests.trim(),
+  };
+}
+
 function createMcpServer() {
   const server = new McpServer(
     { name: 'lancode-assess', version: '1.0.0' },
@@ -209,28 +227,32 @@ function createMcpServer() {
 
   server.registerPrompt('generate_question', {
     title: 'Create a verified question',
-    description: 'Create a new question, verify it with a reference solution, and save it to the library.',
+    description: 'Create a new question, verify it with a reference solution, and save it to the library. Every argument is optional free text.',
     argsSchema: {
-      topic: z.string().describe('Topic or idea, e.g. "sliding window maximum"'),
-      difficulty: z.enum(['easy', 'medium', 'hard']),
-      style: z.enum(['FUNCTION', 'PROGRAM']).describe('FUNCTION = HackerRank-style function, PROGRAM = stdin/stdout program'),
+      topic: z.string().optional().describe('Topic or idea, e.g. "arrays" or "sliding window maximum". Empty = you choose'),
+      difficulty: z.string().optional().describe('easy, medium or hard (any spelling). Anything else = you choose'),
+      style: z.string().optional().describe('function (HackerRank-style) or program (stdin/stdout). Anything else = you choose'),
+      tests: z.string().optional().describe('How many tests, e.g. "2 public, 8 hidden" (default)'),
     },
-  }, ({ topic, difficulty, style }) => ({
-    messages: [{
-      role: 'user',
-      content: {
-        type: 'text',
-        text: `Create one ${difficulty} ${style} coding question about "${topic}" with 2 public sample tests and 8 hidden tests.\n`
-          + '1. Call get_question_format and follow it exactly.\n'
-          + '2. Call validate_question and fix every problem it reports.\n'
-          + '3. Write a correct Python reference solution and call run_solution; if a test fails, decide whether the test '
-          + 'or the solution is wrong and fix it.\n'
-          + '4. Call save_question with verify set to that solution, and tell me the id it was saved under.',
-      },
-    }],
-  }));
+  }, (args) => {
+    const p = readPromptArgs(args);
+    return {
+      messages: [{
+        role: 'user',
+        content: {
+          type: 'text',
+          text: `Create one coding question.\n- Topic: ${p.topic}\n- Difficulty: ${p.difficulty}\n- Style: ${p.style}\n- Tests: ${p.tests}\n\n`
+            + '1. Call get_question_format and follow it exactly.\n'
+            + '2. Call validate_question and fix every problem it reports.\n'
+            + '3. Write a correct Python reference solution and call run_solution; if a test fails, decide whether the test '
+            + 'or the solution is wrong and fix it.\n'
+            + '4. Call save_question with verify set to that solution, and tell me the id it was saved under.',
+        },
+      }],
+    };
+  });
 
   return server;
 }
 
-module.exports = { createMcpServer };
+module.exports = { createMcpServer, readPromptArgs };

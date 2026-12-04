@@ -6,6 +6,7 @@
 //   TRUST_PROXY  1 = requests come through a reverse proxy: read the client IP from X-Forwarded-For
 //                and never treat a request as "from this computer" (on by default in Codespaces)
 
+const os = require('os');
 const { isLoopback } = require('./auth');
 
 const env = process.env;
@@ -44,4 +45,22 @@ function isLocalRequest(req) {
   return isLoopback(req.socket.remoteAddress || '');
 }
 
-module.exports = { PUBLIC_URL, TRUST_PROXY, HOST_KIND, inCodespaces, clientIp, isLocalRequest };
+/** Addresses candidates can open: the public URL when hosted, else this computer's IPv4 addresses (Wi-Fi first). */
+function lanAddresses(port = PORT) {
+  if (PUBLIC_URL) {
+    const u = new URL(PUBLIC_URL);
+    return [{ iface: inCodespaces ? 'GitHub Codespaces' : 'Public address', address: u.host, url: PUBLIC_URL, virtual: false, public: true }];
+  }
+  const out = [];
+  for (const [name, addrs] of Object.entries(os.networkInterfaces())) {
+    for (const a of addrs || []) {
+      if (a.family !== 'IPv4' && a.family !== 4) continue;
+      if (a.internal || a.address.startsWith('169.254.')) continue;
+      const virtual = /vEthernet|virtualbox|vmware|vbox|docker|wsl|hyper-v|loopback|tailscale|zerotier|utun|br-|veth/i.test(name);
+      out.push({ iface: name, address: a.address, url: `http://${a.address}:${port}/`, virtual });
+    }
+  }
+  return out.sort((x, y) => Number(x.virtual) - Number(y.virtual));
+}
+
+module.exports = { lanAddresses, PUBLIC_URL, TRUST_PROXY, HOST_KIND, inCodespaces, clientIp, isLocalRequest };

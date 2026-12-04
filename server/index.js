@@ -1,6 +1,5 @@
 'use strict';
 const http = require('http');
-const os = require('os');
 const path = require('path');
 const express = require('express');
 const { Server } = require('socket.io');
@@ -60,22 +59,7 @@ app.get(['/', '/admin'], (req, res) => {
 
 // ---------------------------------------------------------------- helpers
 /** Addresses candidates can open: the public URL when hosted (Codespaces / PUBLIC_URL), else this PC's LAN IPs. */
-function lanAddresses() {
-  if (hosting.PUBLIC_URL) {
-    const u = new URL(hosting.PUBLIC_URL);
-    return [{ iface: hosting.inCodespaces ? 'GitHub Codespaces' : 'Public address', address: u.host, url: hosting.PUBLIC_URL, virtual: false, public: true }];
-  }
-  const out = [];
-  for (const [name, addrs] of Object.entries(os.networkInterfaces())) {
-    for (const a of addrs || []) {
-      if (a.family !== 'IPv4' && a.family !== 4) continue;
-      if (a.internal || a.address.startsWith('169.254.')) continue;
-      const virtual = /vEthernet|virtualbox|vmware|vbox|docker|wsl|hyper-v|loopback|tailscale|zerotier|utun|br-|veth/i.test(name);
-      out.push({ iface: name, address: a.address, url: `http://${a.address}:${PORT}/`, virtual });
-    }
-  }
-  return out.sort((x, y) => Number(x.virtual) - Number(y.virtual));
-}
+const lanAddresses = () => hosting.lanAddresses(PORT);
 const { clientIp } = hosting;
 const bearer = (req) => (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
 

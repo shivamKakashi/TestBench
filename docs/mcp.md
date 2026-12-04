@@ -53,7 +53,11 @@ Running `npm run mcp-key` again replaces the key. `npm run mcp-key -- --off` rem
 
 > Create a medium FUNCTION question about sliding windows with 2 public samples and 8 hidden tests. Verify it with your Python reference solution and save it.
 
-Clients that support MCP prompts also offer **generate_question** (topic, difficulty, style), which asks for exactly this workflow.
+Clients that support MCP prompts also offer **generate_question**, which asks for exactly this workflow. Its arguments are all optional free text: **topic**, **difficulty** (`easy`, `Medium`, `hard`…), **style** (`function` or `program`) and **tests** (e.g. `1 public, 5 hidden`). Leave one out or write `anything` and the AI chooses. In Claude Code:
+
+```
+/mcp__lancode__generate_question Array Easy Anything
+```
 
 ## Tools
 

@@ -54,6 +54,12 @@ test('stdio: tools and prompt are listed; loading the judge keeps other processe
   assert.ok(tools.find((t) => t.name === 'list_questions').annotations.readOnlyHint);
   const { prompts } = await client.listPrompts();
   assert.ok(prompts.some((p) => p.name === 'generate_question'));
+  // Prompt arguments are free text: any case, "anything", or left out.
+  const loose = await client.getPrompt({ name: 'generate_question', arguments: { topic: 'Array', difficulty: 'Easy', style: 'Anything' } });
+  assert.match(loose.messages[0].content.text, /Difficulty: easy/);
+  assert.match(loose.messages[0].content.text, /Style: your choice/);
+  const empty = await client.getPrompt({ name: 'generate_question', arguments: {} });
+  assert.match(empty.messages[0].content.text, /Topic: your choice/);
   const fmt = await client.callTool({ name: 'get_question_format', arguments: {} });
   assert.match(textOf(fmt), /FUNCTION style/);
   assert.ok(fs.existsSync(FOREIGN_RUN), 'the MCP process must not delete run folders it does not own');
