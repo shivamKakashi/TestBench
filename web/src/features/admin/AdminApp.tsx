@@ -7,7 +7,7 @@ import { useAdminSession } from './useAdminSession';
 
 /** Admin page (/admin): PIN login, then the dashboard. */
 export default function AdminApp() {
-  useDocumentTitle('Assessment Admin');
+  useDocumentTitle('TestBench Admin');
   const { info, error } = useServerInfo();
   const admin = useAdminSession(info);
 

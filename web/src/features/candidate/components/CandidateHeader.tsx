@@ -15,7 +15,7 @@ export function CandidateHeader({ view, now, connected, save }: { view: Candidat
   const timerText = t.status === 'ended' ? 'Ended' : left == null ? 'No limit' : left > 0 ? fmtClock(left) : "Time's up";
   return (
     <TopBar>
-      <Brand title={view.problem?.title || 'Assessment'} hideTitleOnMobile className="max-w-[30%] lg:max-w-sm" />
+      <Brand title={view.problem?.title || 'TestBench'} hideTitleOnMobile className="max-w-[30%] lg:max-w-sm" />
       {t.status === 'ended' ? <Pill tone="bad">Ended</Pill> : <Pill tone="ok">Live</Pill>}
       <TopBarSpacer />
       <span

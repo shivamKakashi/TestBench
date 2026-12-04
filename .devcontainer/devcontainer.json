@@ -1,8 +1,8 @@
 {
-  // GitHub Codespaces / Dev Containers setup for LanCode Assess.
+  // GitHub Codespaces / Dev Containers setup for TestBench.
   // Docker-in-Docker gives the codespace its own Docker engine, so the sandbox can bind-mount
   // the run folders it creates (Docker-outside-of-Docker would resolve those paths on another host).
-  "name": "LanCode Assess",
+  "name": "TestBench",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}
@@ -10,7 +10,7 @@
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
   "forwardPorts": [3000],
   "portsAttributes": {
-    "3000": { "label": "LanCode Assess", "onAutoForward": "notify" }
+    "3000": { "label": "TestBench", "onAutoForward": "notify" }
   },
   // Installs dependencies, builds the web app, then waits for the Docker engine and builds the sandbox image.
   "postCreateCommand": "npm ci && npm run build && bash scripts/wait-for-docker.sh && npm run build-sandbox",

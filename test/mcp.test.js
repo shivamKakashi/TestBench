@@ -11,7 +11,7 @@ const { StdioClientTransport } = require('@modelcontextprotocol/sdk/client/stdio
 const { StreamableHTTPClientTransport } = require('@modelcontextprotocol/sdk/client/streamableHttp.js');
 
 const ROOT = path.join(__dirname, '..');
-const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lancode-mcp-'));
+const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'testbench-mcp-'));
 const WORK_DIR = path.join(DATA_DIR, 'work');
 const ENV = { ...process.env, DATA_DIR, WORK_DIR };
 const PORT = 39600 + Math.floor(Math.random() * 300);

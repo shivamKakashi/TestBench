@@ -1,8 +1,8 @@
 {
-  "name": "lancode-assess",
+  "name": "testbench",
   "version": "1.0.0",
   "private": true,
-  "description": "Local-network coding assessment platform (admin + up to 10 candidates on one Wi-Fi).",
+  "description": "TestBench: coding assessment platform (admin + up to 10 candidates on one Wi-Fi).",
   "main": "server/index.js",
   "scripts": {
     "start": "node scripts/ensure-web-build.js && node server/index.js",

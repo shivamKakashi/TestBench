@@ -326,7 +326,7 @@ server.on('error', (err) => {
 server.listen(PORT, HOST, async () => {
   const lan = lanAddresses();
   const line = '─'.repeat(64);
-  console.log(`\n${line}\n  LanCode Assess is running\n${line}`);
+  console.log(`\n${line}\n  TestBench is running\n${line}`);
   if (hosting.PUBLIC_URL) {
     console.log(`  Admin:       ${hosting.PUBLIC_URL}admin`);
     console.log(`  Candidates:  ${hosting.PUBLIC_URL}`);

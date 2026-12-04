@@ -1,6 +1,6 @@
 # AI assistant (MCP)
 
-LanCode Assess includes an **MCP server** (Model Context Protocol). With it, an AI client such as Claude Code, Claude Desktop or Cursor can create questions for you. It can:
+TestBench includes an **MCP server** (Model Context Protocol). With it, an AI client such as Claude Code, Claude Desktop or Cursor can create questions for you. It can:
 
 1. **Write** a question in the platform's format.
 2. **Validate** it: it sees every test as a call, for example `twoSum(nums = [2, 7], target = 9) → [0, 1]`.
@@ -19,14 +19,14 @@ No key and no running server are needed. The client starts the MCP server itself
 
 **Claude Code**
 ```powershell
-claude mcp add lancode -- node "C:\path\to\codingTest platform\server\mcp\stdio.js"
+claude mcp add testbench -- node "C:\path\to\codingTest platform\server\mcp\stdio.js"
 ```
 
 **Claude Desktop:** open *Settings → Developer → Edit config* (`claude_desktop_config.json`), add the following, then restart Claude Desktop:
 ```json
 {
   "mcpServers": {
-    "lancode": { "command": "node", "args": ["C:\\path\\to\\codingTest platform\\server\\mcp\\stdio.js"] }
+    "testbench": { "command": "node", "args": ["C:\\path\\to\\codingTest platform\\server\\mcp\\stdio.js"] }
   }
 }
 ```
@@ -44,7 +44,7 @@ To test it by hand, run `npm run mcp`. It waits silently for a client, so press 
 2. Start the platform with `npm start`. The console prints `MCP (HTTP): http://<ip>:3000/mcp`.
 3. On the other computer:
    ```powershell
-   claude mcp add --transport http lancode http://<host-ip>:3000/mcp --header "Authorization: Bearer <key>"
+   claude mcp add --transport http testbench http://<host-ip>:3000/mcp --header "Authorization: Bearer <key>"
    ```
 
 Running `npm run mcp-key` again replaces the key. `npm run mcp-key -- --off` removes it, which disables HTTP MCP. Neither needs a restart.
@@ -56,7 +56,7 @@ Running `npm run mcp-key` again replaces the key. `npm run mcp-key -- --off` rem
 Clients that support MCP prompts also offer **generate_question**, which asks for exactly this workflow. Its arguments are all optional free text: **topic**, **difficulty** (`easy`, `Medium`, `hard`…), **style** (`function` or `program`) and **tests** (e.g. `1 public, 5 hidden`). Leave one out or write `anything` and the AI chooses. In Claude Code:
 
 ```
-/mcp__lancode__generate_question Array Easy Anything
+/mcp__testbench__generate_question Array Easy Anything
 ```
 
 ## Tools
@@ -86,7 +86,7 @@ Questions use the same JSON as **Import problem from JSON**: function style with
 
 | Problem | Why | Fix |
 |---|---|---|
-| The client shows no `lancode` tools | The path to `stdio.js` is wrong, or Node isn't on the PATH of the client app | Use the full path. Run `node -v` in a new terminal. Restart the client |
+| The client shows no `testbench` tools | The path to `stdio.js` is wrong, or Node isn't on the PATH of the client app | Use the full path. Run `node -v` in a new terminal. Restart the client |
 | `run_solution`: *sandbox is not ready* | Docker Desktop is closed, or the image isn't built | Start Docker Desktop and wait for *Engine running*. Run `npm run build-sandbox` once |
 | HTTP **503** *MCP over HTTP is disabled* | No key exists | Run `npm run mcp-key` on the host |
 | HTTP **401** | Missing or wrong key | Send `Authorization: Bearer <key>`. Create a new key if it's lost |

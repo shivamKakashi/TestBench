@@ -36,7 +36,7 @@ export function Workspace({ session, languages }: { session: CandidateSession; l
   const canRun = live && !busyRun;
   const left = timeLeft(timer, now);
 
-  useDocumentTitle(problem ? `${problem.title} — Coding Assessment` : 'Coding Assessment');
+  useDocumentTitle(problem ? `${problem.title} — TestBench` : 'TestBench');
   useBeforeUnload(live && session.hasUnsaved());
 
   // Warn at 5 minutes and 1 minute left.

@@ -10,7 +10,7 @@ const { io } = require('socket.io-client');
 
 const PORT = 39000 + Math.floor(Math.random() * 500);
 const BASE = `http://127.0.0.1:${PORT}`;
-const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lancode-e2e-'));
+const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'testbench-e2e-'));
 let server;
 
 const post = async (p, body, token) => {

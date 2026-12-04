@@ -112,9 +112,9 @@ function readPromptArgs({ topic, difficulty, style, tests } = {}) {
 
 function createMcpServer() {
   const server = new McpServer(
-    { name: 'lancode-assess', version: '1.0.0' },
+    { name: 'testbench', version: '1.0.0' },
     {
-      instructions: 'Author coding-assessment questions for the LanCode Assess platform. Call get_question_format '
+      instructions: 'Author coding-assessment questions for the TestBench platform. Call get_question_format '
         + 'first. Write the question, check it with validate_question, prove every expected answer by running your '
         + 'reference solution with run_solution, then save it with save_question (pass verify so it is only saved '
         + 'when the reference solution passes every test). Saved questions appear in the admin panel under '

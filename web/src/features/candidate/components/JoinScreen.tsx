@@ -26,7 +26,7 @@ export function JoinScreen({ onJoin }: { onJoin: (code: string, name: string, re
   };
 
   return (
-    <CenterScreen brand="Coding Assessment">
+    <CenterScreen brand="TestBench">
       <Card className="p-5 sm:p-6">
         <form onSubmit={submit} noValidate autoComplete="off">
           <h1 className="text-xl font-semibold">Join the assessment</h1>

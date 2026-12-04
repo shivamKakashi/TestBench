@@ -7,7 +7,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lancode-test-'));
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'testbench-test-'));
 process.env.WORK_DIR = path.join(process.env.DATA_DIR, 'work');
 
 const judge = require('../server/judge');

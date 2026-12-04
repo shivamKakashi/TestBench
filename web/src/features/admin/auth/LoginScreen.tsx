@@ -67,7 +67,7 @@ function SetupForm({ onToken }: { onToken: (t: string) => void }) {
 /** Login when a PIN exists; first-time PIN setup only on the host computer itself. */
 export function LoginScreen({ info, onToken }: { info: ServerInfo; onToken: (t: string) => void }) {
   return (
-    <CenterScreen brand="Assessment Admin">
+    <CenterScreen brand="TestBench Admin">
       <Card className="p-5 sm:p-6">
         {info.hasPin ? <LoginForm onToken={onToken} />
           : info.isLocal ? <SetupForm onToken={onToken} />

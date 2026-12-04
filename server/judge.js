@@ -17,7 +17,7 @@ const STORE_OUTPUT_LIMIT = 64 * 1024; // chars of stdout/stderr kept per test
 const CAPTURE_LIMIT = 1024 * 1024;    // bytes of stdout before "Output limit exceeded"
 
 function resolveWorkRoot() {
-  const base = process.env.WORK_DIR || path.join(os.tmpdir(), 'lancode-work');
+  const base = process.env.WORK_DIR || path.join(os.tmpdir(), 'testbench-work');
   fs.mkdirSync(base, { recursive: true });
   // Expand Windows 8.3 short names (C:\Users\ABCDEF~1) which some container engines reject.
   return fs.realpathSync.native(base);

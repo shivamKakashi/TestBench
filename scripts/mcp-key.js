@@ -23,12 +23,12 @@ New MCP key (shown only once, store it somewhere safe; any older key no longer w
 
 Connect Claude Code on ANOTHER computer (the platform must be running with "npm start"):
 
-  claude mcp add --transport http lancode ${base}mcp --header "Authorization: Bearer ${key}"
+  claude mcp add --transport http testbench ${base}mcp --header "Authorization: Bearer ${key}"
 ${lan.filter((a) => a.url !== base).map((a) => `  (other address of this computer: ${a.url}mcp — ${a.iface})
 `).join('')}
 On THIS computer you don't need the key; use stdio instead:
 
-  claude mcp add lancode -- node "${stdio}"
+  claude mcp add testbench -- node "${stdio}"
 
 Disable HTTP MCP again with: npm run mcp-key -- --off
 `);

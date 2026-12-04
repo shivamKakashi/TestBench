@@ -16,7 +16,7 @@ export function AdminHeader({ session, now, connected, onLogout }: { session: Ad
       : left == null ? `${fmtClock(now - (t.startedAt ?? now))} elapsed` : fmtClock(left);
   return (
     <TopBar>
-      <Brand title="Assessment Admin" hideTitleOnMobile />
+      <Brand title="TestBench Admin" hideTitleOnMobile />
       <SessionStatusPill status={t.status} />
       <span className="hidden font-mono text-sm tracking-wider text-slate-500 md:inline">{session.codeFormatted}</span>
       <TopBarSpacer />

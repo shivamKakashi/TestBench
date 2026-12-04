@@ -28,7 +28,7 @@ function resolveCli() {
 }
 
 const SANDBOX_CLI = resolveCli(); // 'docker', a full path to docker, or 'podman'
-const SANDBOX_IMAGE = process.env.SANDBOX_IMAGE || 'lancode-sandbox:1';
+const SANDBOX_IMAGE = process.env.SANDBOX_IMAGE || 'testbench-sandbox:1';
 const SANDBOX_CPUS = process.env.SANDBOX_CPUS || '1';
 const SANDBOX_UID = '10001:10001';
 
@@ -139,7 +139,7 @@ async function runContainer({ workDir, readOnly, cmd, stdin = '', memoryMb, time
     return { ok: false, stdout: '', stderr: '', hostTimedOut: false, outputExceeded: false,
       systemError: `Work directory path contains characters the sandbox mount cannot handle: ${workDir}. Set WORK_DIR to a simpler path.` };
   }
-  const name = `lancode-${crypto.randomBytes(8).toString('hex')}`;
+  const name = `testbench-${crypto.randomBytes(8).toString('hex')}`;
   const marker = `__LCMETA_${crypto.randomBytes(12).toString('hex')}__`;
   const limitSec = (Math.max(100, timeLimitMs) / 1000).toFixed(3);
   const mount = `type=bind,source=${workDir},target=/box${readOnly ? ',readonly' : ''}`;

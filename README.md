@@ -1,4 +1,4 @@
-# LanCode Assess
+# TestBench
 
 A coding test platform for a local network. One computer (the **host**) runs the server. The admin and up to 10 candidates use a browser on the same Wi-Fi, and no internet is needed during the test. You can also [host it online with GitHub Codespaces](#hosting-online-github-codespaces) so candidates join from anywhere.
 
@@ -108,7 +108,7 @@ Mark tests **Hidden** to use them only for grading. Candidates see public tests 
 Connect Claude Code, Claude Desktop or Cursor to the platform's MCP server. The AI writes the question, **runs its own reference solution in your Docker sandbox** to prove the answers, and saves it to the question library. It never sees sessions or candidates.
 
 ```powershell
-claude mcp add lancode -- node "<project folder>\server\mcp\stdio.js"
+claude mcp add testbench -- node "<project folder>\server\mcp\stdio.js"
 ```
 
 Setup for other clients, connecting over HTTP from another computer (`npm run mcp-key`), and the list of tools are in [docs/mcp.md](docs/mcp.md).
@@ -175,7 +175,7 @@ If code execution isn't available, the admin panel shows a red banner explaining
 | Page says *The web app is not built yet* | `web/dist` is missing (fresh copy, or it was deleted) | Run `npm run build`, or just `npm start`, which builds it when missing |
 | Changed something in `web/src` but the page looks the same | `npm start` serves the last build | Run `npm run build` again, or use `npm run dev` while editing (see Reference) |
 | Can't set the PIN from another device | The first PIN can only be set on the host, so nobody else on the Wi-Fi can claim it | Open `http://localhost:3000/admin` on the host, or run `npm run set-pin` |
-| AI client shows no `lancode` tools, or MCP over HTTP answers 503 / 401 | Wrong path to `server/mcp/stdio.js`, or no / wrong MCP key | See [docs/mcp.md](docs/mcp.md#troubleshooting) |
+| AI client shows no `testbench` tools, or MCP over HTTP answers 503 / 401 | Wrong path to `server/mcp/stdio.js`, or no / wrong MCP key | See [docs/mcp.md](docs/mcp.md#troubleshooting) |
 | Codespaces: candidates are asked to sign in to GitHub | Port 3000 is still *Private* | **PORTS** tab → right-click 3000 → **Port Visibility → Public** |
 | Codespaces: admin page says *Admin PIN not set* | The first PIN can't be set through the public address | Run `npm run set-pin` in the codespace terminal, then reload |
 | Codespaces: *Sandbox image … is not built yet* or Docker isn't running | The setup step failed or was interrupted | In the terminal: `bash scripts/wait-for-docker.sh && npm run build-sandbox`, then **Re-check** in the admin panel |
