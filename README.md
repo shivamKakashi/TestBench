@@ -105,13 +105,42 @@ Mark tests **Hidden** to use them only for grading. Candidates see public tests 
 
 ### Option C: let an AI assistant do it (MCP)
 
-Connect Claude Code, Claude Desktop or Cursor to the platform's MCP server. The AI writes the question, **runs its own reference solution in your Docker sandbox** to prove the answers, and saves it to the question library. It never sees sessions or candidates.
+Connect Claude Code, Claude Desktop or Cursor to TestBench's MCP server. The AI writes the question, checks it, **runs its own reference solution in your Docker sandbox** to prove every expected answer, and saves it to the question library. It never sees sessions, candidates or their code.
 
-```powershell
-claude mcp add testbench -- node "<project folder>\server\mcp\stdio.js"
+**1. Connect it (once)**
+
+- **AI client on the host computer** (no key and no running server needed):
+  ```powershell
+  claude mcp add -s user testbench -- node "<project folder>\server\mcp\stdio.js"
+  ```
+- **AI client on another computer:** run `npm run mcp-key` on the host. It prints a key and the exact `claude mcp add` command to run on the other computer, with this computer's address already filled in. Keep `npm start` running, then check with `claude mcp list`:
+
+![Creating an MCP key and connecting Claude Code over the network](docs/screenshots/mcp-01-connect.png)
+
+**2. Ask for a question.** In Claude Code, describe what you want, for example:
+
+> Use the testbench tools to create an easy FUNCTION question about arrays: "Second Largest Distinct" with 2 public samples and 6 hidden tests. Validate it, verify it with your Python reference solution, and save it.
+
+Or use the built-in prompt, whose arguments are all optional and any spelling works:
+```
+/mcp__testbench__generate_question Array Easy Anything
 ```
 
-Setup for other clients, connecting over HTTP from another computer (`npm run mcp-key`), and the list of tools are in [docs/mcp.md](docs/mcp.md).
+The AI reads the format, validates the question (every test is shown as a call), then saves it **only if its reference solution passes every test in the sandbox**:
+
+![Claude Code creating, validating and saving a verified question through the testbench MCP tools](docs/screenshots/mcp-02-claude-session.png)
+
+**3. Use it.** Open **Problem & tests**. The new question is in the **Question library**; reload the admin page if it was already open:
+
+![The AI-created question in the admin question library](docs/screenshots/mcp-03-library.png)
+
+Click **Load** to fill the form, review it, then click **Save problem & tests** to use it in the session:
+
+![The loaded question: function signature and tests](docs/screenshots/mcp-04-loaded.png)
+
+Keep Docker running while the AI verifies questions. If it isn't, the AI is told the sandbox isn't ready and saves nothing verified. Other clients (Claude Desktop, Cursor), the tool list, security notes and troubleshooting are in [docs/mcp.md](docs/mcp.md).
+
+*The screenshots come from a real session on port 3100. The key and local paths are hidden.*
 
 ### Question library
 

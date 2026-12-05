@@ -49,7 +49,11 @@ To test it by hand, run `npm run mcp`. It waits silently for a client, so press 
 
 Running `npm run mcp-key` again replaces the key. `npm run mcp-key -- --off` removes it, which disables HTTP MCP. Neither needs a restart.
 
+![Creating an MCP key and connecting Claude Code over the network](screenshots/mcp-01-connect.png)
+
 ## What to ask
+
+![Claude Code creating, validating and saving a verified question](screenshots/mcp-02-claude-session.png)
 
 > Create a medium FUNCTION question about sliding windows with 2 public samples and 8 hidden tests. Verify it with your Python reference solution and save it.
 
